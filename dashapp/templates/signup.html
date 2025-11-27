@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}アカウント作成{% endblock %}
+
+{% block content %}
+<hr>
+<div class="container">
+  <div class="row">
+    <div class="col offset-2">
+      <h3>サインアップ</h3>
+      <form method="post" autocomplete="off">
+        {% csrf_token %}
+        {% for field in form %}
+        <p>
+          {{ field.label_tag }}<br>
+          {{ field }}
+          {% if field.help_text %}
+          <small style="color: grey">{{ field.help_text }}</small>
+          {% endif %}
+          {% for error in field.errors %}
+          <span style="color: red">{{ error }}</span>
+          {% endfor %}
+        </p>
+        {% endfor %}
+        <!-- <p style="color:red">
+          ※メールアドレスはパスワードをリセットする際に必要になりますので、
+          登録をお願いします。
+        </p> -->
+        <button type="submit" class="btn btn-primary">Sign up</button>
+      </form>
+      <br>
+      <p>
+        <a href="{% url 'dashapp:index' %}">登録をやめてトップページに戻る</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

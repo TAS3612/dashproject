@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}inForm{% endblock %}
+{% block content %}
+<h1 class="mt-4">日付け</h1>
+<ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item active"><a href="#">ホーム</a></li>
+    <li class="breadcrumb-item active">日付け</li>
+</ol>
+{% if messages %}
+<div class="mb-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+<div class="mb-5">
+    <div id="calendar"></div>
+</div>
+<div class="row mb-5">
+    <div class="col text-end">
+        <a href="{% url 'dashapp:inform' %}" id="cancelBtn" class="btn btn-secondary disabled">キャンセル</a>
+    </div>
+    <form class="col" action="" method="POST">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="alert alert-danger mb-3">
+            <strong>エラーが発生しました:</strong>
+            <ul class="mb-0">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <input type="hidden" name="room" value="1">
+        <input type="hidden" name="user" value="{{user.pk}}">
+        <input type="hidden" name="title" value="" id="inputTitle">
+        <input type="hidden" name="start_time" value="" id="inputStartTime">
+        <input type="hidden" name="end_time" value="" id="inputEndTime">
+
+        <button id="confirmBtn" type="submit" class="btn btn-primary disabled">登録</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block script %}
+
+ <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
+    <script>
+
+      document.addEventListener('DOMContentLoaded', function() {
+
+        function formatDateTime(datetime){
+            const year = datetime.getFullYear();
+            const month = String(datetime.getMonth()+1).padStart(2, '0');
+            const day = String(datetime.getDate()).padStart(2, '0');
+            const hour = String(datetime.getHours()).padStart(2, '0');
+            const minute = String(datetime.getMinutes()).padStart(2, '0');
+            const second = String(datetime.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+
+        };
+        var reservationsData = {{ reservations_json|safe }};
+        
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+          locale: 'ja',
+          initialView: 'timeGridWeek',
+          allDaySlot:false,
+          height: 500,
+          timeZone: 'Asia/Tokyo',
+          slotMinTime: '07:00:00',
+          slotMaxTime: '19:00:00',
+          slotDuration: '00:30:00',
+          businessHours: true,
+          
+          
+          events: reservationsData,
+          
+        
+          eventClick: function(info) {
+            alert('予約: ' + info.event.title + '\n開始: ' + info.event.start.toLocaleString('ja-JP') + '\n終了: ' + info.event.end.toLocaleString('ja-JP'));
+          },
+
+          selectable: true,
+          selectOverlap:false,
+          select: function(info){
+            const reservationTitle = prompt('アポ先の会社名を入力してください');
+            if (reservationTitle){
+                calendar.addEvent({
+                    title: reservationTitle,
+                    start: info.start,
+                    end:info.end,
+                });
+                var inputTitle = document.getElementById('inputTitle');
+                var inputStartTime = document.getElementById('inputStartTime');
+                var inputEndTime = document.getElementById('inputEndTime');
+                inputTitle.value = reservationTitle;
+                inputStartTime.value = formatDateTime(info.start);
+                inputEndTime.value = formatDateTime(info.end);
+                document.getElementById('confirmBtn').classList.remove('disabled');
+                document.getElementById('cancelBtn').classList.remove('disabled');
+            };
+          },
+        });
+        calendar.render();
+      });
+
+    </script>
+{% endblock %}

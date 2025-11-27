@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{% endblock %}
+{% block content %}
+<h1 class="mt-4">アポイント管理</h1>
+<ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item active">ホーム</li>
+</ol>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-calendar me-1"></i>
+        月間カレンダー
+    </div>
+    <div class="card-body">
+        <div id="monthCalendar"></div>
+    </div>
+</div>
+{% endblock %}
+<!-- https://web-create-kokusyo.com/javascript/fullcalendar/ -->
+{% block script %}
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var reservationsData = {{ reservations_json|safe }};
+        
+        var calendarEl = document.getElementById('monthCalendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: 'ja',
+            initialView: 'dayGridMonth',
+            timeZone: 'Asia/Tokyo',
+            height: 'auto',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth'
+            },
+            
+            events: reservationsData,
+            eventClick: function(info) {
+                var startDate = new Date(info.event.start);
+                var endDate = new Date(info.event.end);
+                var startStr = startDate.toLocaleString('ja-JP', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                var endStr = endDate.toLocaleString('ja-JP', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                alert('予約: ' + info.event.title + '\n開始: ' + startStr + '\n終了: ' + endStr);
+            },
+            dateClick: function(info) {
+                window.location.href = "{% url 'dashapp:inform' %}";
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}
